@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cob-dkp",
+  "compatibility_date": "2026-05-23",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "cloudflare-upload-v2"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
