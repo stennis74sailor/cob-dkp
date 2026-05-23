@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Council of Bertox DKP Ledger</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body data-theme="night">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand-block">
+          <img class="brand-mark" src="assets/ChatGPT Image May 21, 2026, 06_22_42 PM.png" alt="EverQuest symbol">
+          <div>
+            <h1>Council of Bertox DKP Ledger</h1>
+            <p>Raid points, attendance, and weighted auctions</p>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-link active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="nav-link" data-view="account" type="button">Account</button>
+          <button class="nav-link" data-view="messages" type="button">Message Admin</button>
+          <button class="nav-link" data-view="rules" type="button">Bidding Rules</button>
+          <button class="nav-link" data-view="calendar" type="button">Calendar</button>
+          <button class="nav-link" data-view="roster" type="button">Roster</button>
+          <button class="nav-link" data-view="auction" type="button">Auction</button>
+          <button class="nav-link" data-view="logs" type="button">Log Import</button>
+          <button class="nav-link" data-view="admin" type="button">Admin</button>
+          <button class="nav-link" data-view="settings" type="button">Settings</button>
+        </nav>
+      </aside>
+
+      <main class="main-panel">
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">EverQuest raid tracker</p>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <div class="topbar-actions">
+            <details class="account-menu">
+              <summary class="account-status" id="accountStatus">Guest</summary>
+              <div class="account-menu-panel">
+                <span class="role-badge" id="activeRole">Guest</span>
+                <button class="ghost-button" id="menuLogin" type="button">Login</button>
+                <button class="ghost-button theme-toggle" id="themeToggle" type="button">Day Mode</button>
+                <button class="ghost-button" id="logoutButton" type="button">Logout</button>
+                <button class="ghost-button" id="exportData" type="button">Export</button>
+                <label class="ghost-button file-button">
+                  Import
+                  <input id="importData" type="file" accept="application/json,.json">
+                </label>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="view active" id="dashboardView">
+          <div class="dashboard-actions">
+            <div class="action-band">
+              <div>
+                <h3>Player character roster</h3>
+                <p>Guests can view the ledger. Members can add or edit their own character. Administrators can manage points, attendance, logs, and auctions.</p>
+              </div>
+              <a class="primary-link" href="#account">Add Character</a>
+            </div>
+
+            <article class="panel presence-panel">
+              <div class="panel-heading">
+                <h3>Visitors</h3>
+                <span>Current page view</span>
+              </div>
+              <div class="presence-grid">
+                <div class="presence-meter guest-meter">
+                  <span>Guests</span>
+                  <strong id="guestVisitorCount">0</strong>
+                </div>
+                <div class="presence-meter member-meter">
+                  <span>Members</span>
+                  <strong id="memberVisitorCount">0</strong>
+                </div>
+              </div>
+              <p id="presenceNote" class="field-help">Counts update from the active local session and saved member accounts.</p>
+            </article>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span>Players</span>
+              <strong id="playerCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Total DKP</span>
+              <strong id="totalDkp">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Attendance Records</span>
+              <strong id="attendanceCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Auctions Run</span>
+              <strong id="auctionCount">0</strong>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Top DKP</h3>
+                <span>Max 20 per player</span>
+              </div>
+              <div id="topPlayers" class="stack-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Luckiest Winners</h3>
+                <span>Wins per DKP spent</span>
+              </div>
+              <p class="field-help">Luck score = total items won divided by total DKP spent. A higher score means the player has won more items while spending fewer DKP.</p>
+              <div id="luckiestWinners" class="stack-list"></div>
+            </article>
+
+            <article class="panel class-mains-panel">
+              <div class="panel-heading">
+                <h3>Class Mains</h3>
+                <span>Member main characters</span>
+              </div>
+              <div id="classMains" class="class-grid"></div>
+            </article>
+
+            <article class="panel guild-counts-panel">
+              <div class="panel-heading">
+                <h3>Guild Counts</h3>
+                <span>Characters by guild</span>
+              </div>
+              <div id="guildCounts" class="class-grid"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Recent Activity</h3>
+                <div class="panel-actions">
+                  <span id="activityScope">Members and administrators only</span>
+                  <button class="text-button" id="clearActivity" type="button">Clear Activity</button>
+                </div>
+              </div>
+              <div id="activityFeed" class="activity-feed"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="loginView">
+          <div class="split-layout">
+            <form class="panel form-panel account-panel" id="guestAccountForm">
+              <div class="panel-heading">
+                <h3>Create Member Account</h3>
+                <span>For guests</span>
+              </div>
+              <label>
+                Email address
+                <input id="guestEmail" type="email" autocomplete="email" placeholder="player@example.com" required>
+              </label>
+              <label>
+                Character name
+                <input id="guestCharacterName" autocomplete="off" placeholder="Your main character" required>
+              </label>
+              <label>
+                Avatar photo
+                <input id="guestAvatar" type="file" accept="image/png,image/jpeg,image/webp">
+              </label>
+              <label>
+                Password
+                <input id="guestPassword" type="password" autocomplete="new-password" minlength="6" required>
+              </label>
+              <button class="primary-button" type="submit">Create Account</button>
+            </form>
+
+            <form class="panel form-panel" id="loginForm">
+              <div class="panel-heading">
+                <h3>Member Login</h3>
+                <span>Members and administrators</span>
+              </div>
+              <label>
+                Email address
+                <input id="loginEmail" type="email" autocomplete="email" required>
+              </label>
+              <label>
+                Password
+                <input id="loginPassword" type="password" autocomplete="current-password" required>
+              </label>
+              <button class="primary-button" type="submit">Login</button>
+              <p class="field-help" id="loginMessage">Guests can view public pages. Login unlocks member and administrator tools.</p>
+            </form>
+          </div>
+
+          <div class="split-layout login-secondary">
+            <form class="panel form-panel" id="recoveryForm">
+              <div class="panel-heading">
+                <h3>Password Recovery</h3>
+                <span>Email-linked reset</span>
+              </div>
+              <label>
+                Account email
+                <input id="recoveryEmail" type="email" autocomplete="email" required>
+              </label>
+              <label>
+                New password
+                <input id="recoveryPassword" type="password" autocomplete="new-password" minlength="6" required>
+              </label>
+              <button class="primary-button" type="submit">Reset Password</button>
+              <p class="field-help" id="recoveryMessage">A hosted version would email a reset link. This local version resets after matching the account email.</p>
+            </form>
+          </div>
+
+          <article class="panel login-notes">
+            <div class="panel-heading">
+              <h3>Account Access</h3>
+              <span>Local prototype</span>
+            </div>
+            <div class="rules-copy">
+              <p>Member accounts are linked to an email address and password in this browser's local storage.</p>
+              <p>Passwords are stored as hashes, so the original password cannot be emailed back. Use recovery to set a new password.</p>
+              <p>Default local administrator: admin@local.test / admin123.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="accountView">
+          <div class="split-layout">
+            <form class="panel form-panel" id="accountAvatarForm">
+              <div class="panel-heading">
+                <h3>Account</h3>
+                <span>Members and administrators</span>
+              </div>
+              <div class="account-summary-combo">
+                <div class="avatar-preview" id="avatarPreview"></div>
+                <div class="account-card" id="accountSummary"></div>
+              </div>
+              <label>
+                Change avatar photo
+                <input id="accountAvatar" type="file" accept="image/png,image/jpeg,image/webp">
+              </label>
+              <label>
+                Horizontal position
+                <input id="avatarPositionX" type="range" min="0" max="100" value="50">
+              </label>
+              <label>
+                Vertical position
+                <input id="avatarPositionY" type="range" min="0" max="100" value="50">
+              </label>
+              <label>
+                Image size
+                <input id="avatarZoom" type="range" min="75" max="200" value="100">
+              </label>
+              <button class="primary-button" type="submit">Save Avatar</button>
+              <p class="field-help" id="accountMessage">Use the sliders to center your image inside the avatar circle.</p>
+            </form>
+
+            <form class="panel form-panel account-character-panel" id="playerForm">
+              <div class="panel-heading">
+                <h3>Character Data</h3>
+                <span>DKP is capped automatically</span>
+              </div>
+              <label>
+                Character name
+                <input id="playerName" name="playerName" autocomplete="off" required>
+              </label>
+              <label>
+                Guild name
+                <input id="playerGuild" name="playerGuild" autocomplete="off" placeholder="Guild name">
+              </label>
+              <label>
+                DKP earned
+                <input id="playerDkp" name="playerDkp" type="number" min="0" max="20" value="0" required>
+              </label>
+              <label>
+                Class
+                <select id="playerClass" name="playerClass">
+                  <option value="">Select class</option>
+                  <option value="Bard">Bard</option>
+                  <option value="Beastlord">Beastlord</option>
+                  <option value="Berserker">Berserker</option>
+                  <option value="Cleric">Cleric</option>
+                  <option value="Druid">Druid</option>
+                  <option value="Enchanter">Enchanter</option>
+                  <option value="Magician">Magician</option>
+                  <option value="Monk">Monk</option>
+                  <option value="Necromancer">Necromancer</option>
+                  <option value="Paladin">Paladin</option>
+                  <option value="Ranger">Ranger</option>
+                  <option value="Rogue">Rogue</option>
+                  <option value="Shadow Knight">Shadow Knight</option>
+                  <option value="Shaman">Shaman</option>
+                  <option value="Warrior">Warrior</option>
+                  <option value="Wizard">Wizard</option>
+                </select>
+              </label>
+              <label>
+                Level
+                <input id="playerLevel" name="playerLevel" type="number" min="1" max="130" placeholder="60">
+              </label>
+              <label class="checkbox-line">
+                <input id="playerIsAlt" type="checkbox">
+                This character is an alt or box
+              </label>
+              <label id="mainCharacterField">
+                Main character DKP pool
+                <select id="playerMainCharacter"></select>
+              </label>
+              <button class="primary-button" type="submit">Submit Character</button>
+            </form>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Linked Characters</h3>
+                <span>Your account and DKP pool</span>
+              </div>
+              <div id="accountCharacters" class="account-character-list"></div>
+            </article>
+          </div>
+
+          <article class="panel account-auctions-panel">
+            <div class="panel-heading">
+              <h3>Auction Wins</h3>
+              <span>Date, time, and DKP spent</span>
+            </div>
+            <div id="accountAuctions" class="account-auction-list"></div>
+          </article>
+        </section>
+
+        <section class="view" id="messagesView">
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">Member assistance</p>
+              <h3>Message Admin</h3>
+              <p>Members can send a private request to any administrator. Administrators can review, reply, and resolve requests from this page.</p>
+            </div>
+            <span class="role-badge">Members and administrators</span>
+          </div>
+
+          <div class="split-layout">
+            <form class="panel form-panel" id="adminMessageForm">
+              <div class="panel-heading">
+                <h3>Send Message</h3>
+                <span>Choose an administrator</span>
+              </div>
+              <label>
+                Administrator
+                <select id="adminMessageRecipient"></select>
+              </label>
+              <label>
+                Subject
+                <input id="adminMessageSubject" maxlength="80" placeholder="DKP question, roster issue, auction help..." required>
+              </label>
+              <label>
+                Message
+                <textarea id="adminMessageBody" rows="7" maxlength="800" placeholder="Describe what you need help with." required></textarea>
+              </label>
+              <button class="primary-button" id="sendAdminMessage" type="submit">Send Message</button>
+              <p class="field-help" id="adminMessageStatus">Messages are stored in this browser ledger for administrators to review.</p>
+            </form>
+
+            <article class="panel messages-panel">
+              <div class="panel-heading">
+                <h3 id="messagePanelTitle">Message History</h3>
+                <div class="panel-actions">
+                  <span id="messagePanelMeta">Your sent requests</span>
+                  <button class="text-button" id="clearMemberMessages" type="button">Clear History</button>
+                </div>
+              </div>
+              <div class="message-list" id="adminMessageInbox"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="calendarView">
+          <article class="panel calendar-panel">
+            <div class="panel-heading">
+              <h3>Raid Calendar</h3>
+              <a class="ghost-link" id="openGoogleCalendar" href="https://calendar.google.com/" target="_blank" rel="noreferrer">Open Google Calendar</a>
+            </div>
+            <div id="calendarEmbed" class="calendar-embed"></div>
+          </article>
+        </section>
+
+        <section class="view" id="rulesView">
+          <article class="panel rules-panel">
+            <div class="panel-heading">
+              <h3>Bidding Rules</h3>
+              <span>Raid loot policy</span>
+            </div>
+            <div class="rules-copy">
+              <p>Bidding for items is all or nothing in regards to points. Each item will be called in raid chat (voice and text) and it is your responsibility to ensure you bid and that your bid is accounted for. Once closed, the random numbers will be displayed and you will want to verify that your name is there with accurate DKP. If there is an issue, you need to let raid leadership know prior to rolling. Audio triggers are suggested to ensure that your bid is accounted for. Tradeskill Items are one per night.</p>
+              <p>If you will be looting the item with a different character, please use the rolling-for channel and include the name of the character you are raiding with and the character you will be looting with.</p>
+              <p>Items must be usable by the person bidding (or the character they choose to loot with) and level appropriate. Bids for items that are not class or level appropriate will be removed.</p>
+              <h4>Raid Day/Time</h4>
+              <p>Friday: Forming begins at 8:00 PM Eastern / 5:00 PM Pacific with a target start time of 8:30 PM Eastern / 5:30 PM Pacific.</p>
+              <p>Saturday: Forming begins at 7:00 PM Eastern / 4:00 PM Pacific with a target start time of 7:30 PM Eastern / 4:30 PM Pacific.</p>
+              <p>Main raid channel: raid with push to talk encouraged. Participation in this channel is mandatory unless previously discussed with raid leadership.</p>
+              <p>DKP: 1 point earned per target, special occurrences could result in additional points. A maximum of 20 DKP can be earned. DKP will be associated to one character, main or alt, that you might play. DKP pool is shared between main and alt characters.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="rosterView">
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">Raid roster</p>
+              <h3>Player character roster</h3>
+              <p>Guests can browse roster data. Members and administrators can edit character data from the Account page.</p>
+            </div>
+            <a class="ghost-link" href="#account">Account</a>
+          </div>
+
+          <div class="split-layout">
+            <article class="panel roster-panel">
+              <div class="panel-heading">
+                <h3>Player Roster</h3>
+                <input id="rosterSearch" class="compact-input" placeholder="Search roster">
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>Class</th>
+                      <th>Level</th>
+                      <th>Main</th>
+                      <th>Access</th>
+                      <th>DKP</th>
+                      <th>Attendance</th>
+                      <th>Status</th>
+                      <th>Last Seen</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="rosterBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="auctionView">
+          <div class="auction-layout">
+            <form class="panel form-panel" id="auctionForm">
+              <div class="panel-heading">
+                <h3>Run Auction</h3>
+                <span>Minimum bid eligibility: 1 DKP</span>
+              </div>
+              <label>
+                Item name
+                <input id="auctionItem" required placeholder="Cloak of Flames">
+              </label>
+              <label class="checkbox-line tooltip-button" data-tooltip="When checked, the winner is recorded as winning a Tradeskill Item and cannot win another Tradeskill Item on the same raid day.">
+                <input id="tradeskillItem" type="checkbox">
+                Tradeskill Item
+              </label>
+              <fieldset class="bidder-list">
+                <legend>Eligible bidders</legend>
+                <p class="field-help" id="bidStatusText">Players need at least 1 DKP to bid. Winning an auction resets that player's DKP to zero.</p>
+                <div id="bidderChecklist"></div>
+              </fieldset>
+              <div class="button-row">
+                <button class="ghost-button" id="openBids" type="button">Open Bids</button>
+                <button class="ghost-button" id="closeBids" type="button">Close Bids</button>
+                <button class="ghost-button" id="clearCurrentAuction" type="button">Clear Current Auction</button>
+                <button class="primary-button" type="submit">Roll Winner</button>
+              </div>
+            </form>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Number Assignments</h3>
+                <span id="ticketTotal">0 numbers</span>
+              </div>
+              <div id="ticketRanges" class="ticket-ranges"></div>
+              <div class="roll-result" id="rollResult">
+                <span>Ready</span>
+                <strong>No roll yet</strong>
+                <p>Select bidders and roll to pick a winner.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel history-panel">
+            <div class="panel-heading">
+              <h3>Auction History</h3>
+              <button class="text-button" id="clearAuctions" type="button">Clear History</button>
+            </div>
+            <div id="auctionHistory" class="history-list"></div>
+          </article>
+
+          <article class="panel history-panel">
+            <div class="panel-heading">
+              <h3>Discord Auction Control</h3>
+              <span>Admin command bridge</span>
+            </div>
+            <div class="discord-command-grid">
+              <label>
+                Paste Discord auction commands
+                <textarea id="discordCommands" rows="7" placeholder="!bid Malini&#10;!unbid Malini&#10;!bidders&#10;!roll Cloak of Flames&#10;!clearbids"></textarea>
+              </label>
+              <button class="primary-button" id="runDiscordCommands" type="button">Run Commands</button>
+              <div id="discordCommandResults" class="discord-results"></div>
+              <p class="field-help">Supported commands: !bid character, !unbid character, !bidders, !roll item name, !clearbids. A live Discord bot would send these same commands to a hosted version of this app.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="logsView">
+          <div class="split-layout">
+            <article class="panel form-panel">
+              <div class="panel-heading">
+                <h3>Read EverQuest Logs or Raid Rosters</h3>
+                <span>.txt files stay local</span>
+              </div>
+              <label class="drop-zone" for="logFiles">
+                <strong>Select log files</strong>
+                <span>Raid joins, loot lines, and tab-delimited raid roster exports will be scanned.</span>
+                <input id="logFiles" type="file" accept=".txt,.log,text/plain" multiple>
+              </label>
+              <label class="checkbox-line">
+                <input id="awardFromLogs" type="checkbox" checked>
+                Award 1 DKP for attendance found in imported logs
+              </label>
+              <label>
+                Attendance event label
+                <input id="attendanceLabel" value="Imported raid log">
+              </label>
+              <button class="primary-button" id="processLogs" type="button">Process Logs</button>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Import Results</h3>
+                <span id="logSummary">No logs processed</span>
+              </div>
+              <div id="logResults" class="log-results"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="adminView">
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">Protected tools</p>
+              <h3>Administrator controls</h3>
+              <p>Assign roles, adjust DKP, add attendance credits, and manage the auction tool from one place.</p>
+            </div>
+            <span class="role-badge">Administrator only</span>
+          </div>
+
+          <div class="split-layout">
+            <article class="panel form-panel">
+              <div class="panel-heading">
+                <h3>Role Assignment</h3>
+                <span>Guests, Members, Administrators</span>
+              </div>
+              <label>
+                Player
+                <select id="adminRolePlayer"></select>
+              </label>
+              <label>
+                Assigned role
+                <select id="adminRoleSelect">
+                  <option value="guest">Guest</option>
+                  <option value="member">Member</option>
+                  <option value="administrator">Administrator</option>
+                </select>
+              </label>
+              <button class="primary-button" id="saveRole" type="button">Save Role</button>
+            </article>
+
+            <article class="panel form-panel">
+              <div class="panel-heading">
+                <h3>DKP and Attendance</h3>
+                <span>Admin adjustments</span>
+              </div>
+              <label>
+                Player
+                <select id="adminAdjustPlayer"></select>
+              </label>
+              <label>
+                Set DKP
+                <input id="adminDkpValue" type="number" min="0" max="20" value="0">
+              </label>
+              <label>
+                Attendance label
+                <input id="adminAttendanceLabel" value="Admin attendance credit">
+              </label>
+              <div class="button-row">
+                <button class="primary-button" id="saveDkp" type="button">Save DKP</button>
+                <button class="ghost-button" id="addDkp" type="button">Add DKP</button>
+                <button class="ghost-button" id="addAdminAttendance" type="button">Add Attendance</button>
+                <button class="danger-button tooltip-button" id="resetAllAttendance" type="button" aria-label="Reset all attendance" data-tooltip="Clear every character's attendance history. DKP points, roster data, and auction history will remain intact.">Reset All Attendance</button>
+                <button class="danger-button tooltip-button" id="wipeAllDkp" type="button" aria-label="Reset all DKP" data-tooltip="Reset every character's DKP pool to zero. Attendance records and roster data will remain intact.">Reset All DKP</button>
+                <button class="danger-button tooltip-button" id="resetRoster" type="button" aria-label="Reset roster" data-tooltip="Delete all roster characters and clear current auction bids. The active administrator account is kept so the site remains manageable.">Reset Roster</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel member-accounts-panel">
+            <div class="panel-heading">
+              <h3>Member Accounts</h3>
+              <span>Names, emails, and character edit shortcuts</span>
+            </div>
+            <div class="member-account-list" id="memberAccountList"></div>
+          </article>
+        </section>
+
+        <section class="view" id="settingsView">
+          <div class="split-layout">
+            <article class="panel form-panel">
+              <div class="panel-heading">
+                <h3>Rules</h3>
+                <span>Guild defaults</span>
+              </div>
+              <label>
+                Maximum DKP per player
+                <input id="maxDkp" type="number" min="1" max="100" value="20">
+              </label>
+              <label>
+                Attendance DKP per import
+                <input id="attendanceAward" type="number" min="0" max="20" value="1">
+              </label>
+              <label>
+                DKP inactivity reset after months
+                <input id="decayMonths" type="number" min="1" max="24" value="3">
+              </label>
+              <label>
+                Google Calendar embed URL
+                <input id="calendarUrl" type="url" placeholder="https://calendar.google.com/calendar/embed?...">
+              </label>
+              <button class="primary-button" id="saveSettings" type="button">Save Rules</button>
+            </article>
+
+            <article class="panel danger-panel">
+              <div class="panel-heading">
+                <h3>Data</h3>
+                <span>Stored in this browser</span>
+              </div>
+              <p>Use export before clearing data if you want a backup for another officer or machine.</p>
+              <button class="danger-button tooltip-button" id="resetData" type="button" aria-label="Reset ledger" data-tooltip="Clear all local ledger data from this browser, including roster, DKP, attendance, auctions, activity, and account records.">Reset Ledger</button>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyStateTemplate">
+      <div class="empty-state">
+        <strong>Nothing here yet</strong>
+        <span>Add players manually or import an EverQuest log.</span>
+      </div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
